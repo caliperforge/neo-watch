@@ -12,6 +12,12 @@
 <body>
   <header>
     <h1>Lost tonight</h1>
+    <figure id="sky">
+      <canvas width="720" height="360"></canvas>
+      <svg viewBox="0 0 720 360"></svg>
+      <div id="card" hidden></div>
+    </figure>
+    <label>Hour <input id="hour" type="range" min="0" max="11" step="1" value="0"> <output id="hour-label">18:00 GT</output></label>
     <dl>
       <div><dt>Waiting</dt><dd id="waiting"></dd></div>
       <div><dt>Unseen 1 d+</dt><dd id="unseen"></dd></div>

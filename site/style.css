@@ -17,6 +17,75 @@ h1 {
   font-size: var(--sky-size-3);
 }
 
+#sky {
+  position: relative;
+  margin: 0;
+}
+
+#sky canvas, #sky svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#sky svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.ecliptic {
+  fill: none;
+  stroke: #9aa6bf;
+  stroke-dasharray: 4 4;
+  opacity: .6;
+}
+
+.dot {
+  cursor: pointer;
+}
+
+.glow, .core {
+  fill: #e8ecf5;
+}
+
+.glow {
+  pointer-events: none;
+}
+
+.ring {
+  fill: none;
+  stroke: #ffb74d;
+}
+
+.dot.below {
+  opacity: .25;
+}
+
+.dot.hl .core {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+#card {
+  position: absolute;
+  max-width: 16rem;
+  padding: var(--sky-space-2) var(--sky-space-3);
+  background: #0d1526;
+  border: 1px solid #2a3a5e;
+  border-radius: 4px;
+  font-size: var(--sky-size-0);
+}
+
+#card p {
+  margin: 0;
+}
+
+label {
+  display: block;
+  margin: var(--sky-space-3) 0 var(--sky-space-4);
+}
+
 dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
