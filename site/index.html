@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lost tonight</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="sky-ui/tokens.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Lost tonight</h1>
+    <dl>
+      <div><dt>Waiting</dt><dd id="waiting"></dd></div>
+      <div><dt>Unseen 1 d+</dt><dd id="unseen"></dd></div>
+      <div><dt>Lost since 6 Nov</dt><dd id="lost"></dd></div>
+      <div><dt>Last poll</dt><dd id="last-poll"></dd></div>
+    </dl>
+  </header>
+  <main>
+    <section>
+      <h2>Tonight</h2>
+      <div class="scroll">
+        <table id="tonight">
+          <thead>
+            <tr><th>Designation</th><th>Score</th><th>Size</th><th>V</th><th>Obs</th><th>Arc</th><th>Not seen</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2>Per day</h2>
+      <div id="per-day" class="chart"></div>
+    </section>
+    <section>
+      <h2>Outcomes since 6 Nov</h2>
+      <div id="outcomes" class="chart"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,74 @@
+body {
+  margin: 0;
+  background: var(--sky-bg);
+  color: var(--sky-text);
+  font-family: var(--sky-font-sans);
+  line-height: var(--sky-line-height);
+}
+
+header {
+  padding: var(--sky-space-5) var(--sky-space-4);
+  background: radial-gradient(ellipse at top, #1b2a4a, #05070f 70%);
+  color: #e8ecf5;
+}
+
+h1 {
+  margin: 0 0 var(--sky-space-4);
+  font-size: var(--sky-size-3);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--sky-space-3);
+  margin: 0;
+}
+
+dt {
+  color: #9aa6bf;
+  font-size: var(--sky-size-0);
+}
+
+dd {
+  margin: 0;
+  font-size: var(--sky-size-2);
+  font-family: var(--sky-font-mono);
+}
+
+main {
+  padding: 0 var(--sky-space-4) var(--sky-space-5);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th, td {
+  padding: var(--sky-space-1) var(--sky-space-3);
+  border-bottom: 1px solid var(--sky-grid);
+  text-align: right;
+  white-space: nowrap;
+}
+
+th:first-child, td:first-child {
+  text-align: left;
+}
+
+a {
+  color: var(--sky-series-1);
+}
+
+.chart {
+  width: 100%;
+  max-width: 40rem;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+}
