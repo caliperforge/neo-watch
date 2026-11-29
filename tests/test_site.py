@@ -46,6 +46,10 @@ def load(browser, origin, width=1280, scheme="light"):
     return page, errors, paths
 
 
+def dot(page, id):
+    return page.locator(f'#sky .dot[data-id="{id}"]')
+
+
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 @pytest.mark.parametrize("width", [390, 1280])
 def test_loads_clean_and_same_origin(browser, origin, width, scheme):
@@ -86,3 +90,50 @@ def test_charts(browser, origin):
         "2026-11-10 appeared: 2",
         "2026-11-10 vanished: 1",
     ]
+
+
+def test_map_has_a_dot_per_candidate_with_unseen_rings(browser, origin):
+    page, _, _ = load(browser, origin)
+    assert page.locator("#sky .dot").count() == len(TONIGHT) == 12
+    assert page.locator("#sky .ring").count() == int(page.locator("#unseen").inner_text()) == 7
+
+
+def test_hovering_a_dot_shows_its_card_and_click_pins_the_mpc_link(browser, origin):
+    page, _, _ = load(browser, origin)
+    card = page.locator("#card")
+    assert card.is_hidden()
+    dot(page, "ATL6c2n").hover()
+    text = card.inner_text()
+    assert "ATL6c2n" in text and "71 m" in text and "Up" in text
+    assert card.locator("a").count() == 0
+    page.mouse.move(0, 0)
+    assert card.is_hidden()
+    dot(page, "ATL6c2n").focus()
+    assert "ATL6c2n" in card.inner_text()
+    dot(page, "ATL6c2n").blur()
+    assert card.is_hidden()
+    dot(page, "ATL6c2n").click()
+    assert card.locator("a").get_attribute("href") == mpc.OBSERVATIONS.format("ATL6c2n")
+    page.mouse.move(0, 0)
+    assert card.is_visible()
+
+
+def test_hour_slider_fades_objects_below_the_horizon(browser, origin):
+    page, _, _ = load(browser, origin)
+
+    def below(id):
+        return "below" in dot(page, id).get_attribute("class").split()
+
+    assert page.locator("#hour-label").inner_text() == "18:00 GT"
+    assert below("6AC2271") and not below("ATL6c2n")
+    page.locator("#hour").evaluate("el => { el.value = 11; el.dispatchEvent(new Event('input')) }")
+    assert page.locator("#hour-label").inner_text() == "05:00 GT"
+    assert below("ATL6c2n") and not below("6AC2271")
+
+
+def test_hovering_a_table_row_highlights_its_dot(browser, origin):
+    page, _, _ = load(browser, origin)
+    page.locator('#tonight tr[data-id="6AC2271"]').hover()
+    assert "hl" in dot(page, "6AC2271").get_attribute("class").split()
+    page.mouse.move(0, 0)
+    assert "hl" not in dot(page, "6AC2271").get_attribute("class").split()
