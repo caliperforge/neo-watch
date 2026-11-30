@@ -19,13 +19,14 @@ OWN = {"/index.html", "/app.js", "/style.css"}
 @pytest.fixture(scope="module")
 def origin(tmp_path_factory):
     root = tmp_path_factory.mktemp("serve")
+    pages = root / "neo-watch"
+    (pages / "data").mkdir(parents=True)
     for entry in (ROOT / "site").iterdir():
-        (root / entry.name).symlink_to(entry)
-    (root / "data").mkdir()
-    shutil.copy(FIXTURE, root / "data" / "views.json")
+        (pages / entry.name).symlink_to(entry)
+    shutil.copy(FIXTURE, pages / "data" / "views.json")
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_address[1]}"
+    yield f"http://127.0.0.1:{server.server_address[1]}/neo-watch"
     server.shutdown()
 
 
