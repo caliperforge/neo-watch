@@ -13,13 +13,14 @@ from neowatch import mpc
 ROOT = Path(__file__).parent.parent
 FIXTURE = Path(__file__).parent / "fixtures" / "views.json"
 TONIGHT = json.loads(FIXTURE.read_text())["tonight"]
-OWN = {"/site/index.html", "/site/app.js", "/site/style.css"}
+OWN = {"/index.html", "/app.js", "/style.css"}
 
 
 @pytest.fixture(scope="module")
 def origin(tmp_path_factory):
     root = tmp_path_factory.mktemp("serve")
-    (root / "site").symlink_to(ROOT / "site")
+    for entry in (ROOT / "site").iterdir():
+        (root / entry.name).symlink_to(entry)
     (root / "data").mkdir()
     shutil.copy(FIXTURE, root / "data" / "views.json")
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
@@ -42,7 +43,7 @@ def load(browser, origin, width=1280, scheme="light"):
     page.on("console", lambda msg: msg.type == "error" and errors.append(msg.text))
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("request", lambda request: paths.add(request.url.removeprefix(origin)))
-    page.goto(f"{origin}/site/index.html", wait_until="networkidle")
+    page.goto(f"{origin}/index.html", wait_until="networkidle")
     return page, errors, paths
 
 
@@ -55,7 +56,7 @@ def dot(page, id):
 def test_loads_clean_and_same_origin(browser, origin, width, scheme):
     page, errors, paths = load(browser, origin, width, scheme)
     assert errors == []
-    assert paths - OWN == {"/data/views.json"} | {path for path in paths if path.startswith("/site/sky-ui/")}
+    assert paths - OWN == {"/data/views.json"} | {path for path in paths if path.startswith("/sky-ui/")}
     assert page.evaluate("document.documentElement.scrollWidth") <= width
 
 

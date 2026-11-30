@@ -4,7 +4,7 @@ const MPC = 'https://cgi.minorplanetcenter.net/cgi-bin/showobsorbs.cgi?Obj={}&ob
 const $ = (id) => document.getElementById(id);
 const metres = (h) => Math.round((1329e3 / Math.sqrt(0.14)) * 10 ** (-h / 5));
 
-const response = await fetch('../data/views.json');
+const response = await fetch('data/views.json');
 if (!response.ok) throw new Error(`views.json answered ${response.status}`);
 const { generated_at, polled_at, tonight, days, outcomes } = await response.json();
 
