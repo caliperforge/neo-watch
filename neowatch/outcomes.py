@@ -9,6 +9,12 @@ from neowatch.record import _iso
 HISTORY = poll.HISTORY
 OUTCOMES = Path("data/outcomes.jsonl")
 RECENT = timedelta(hours=48)
+FATES = {
+    "was not confirmed": "lost",
+    "does not exist": "retracted",
+    "was not a minor planet": "not_minor_planet",
+    "was suspected artificial": "artificial",
+}
 
 
 def _vanished() -> dict[str, str]:
@@ -34,22 +40,23 @@ def _recent(at: str, now: datetime) -> bool:
 
 
 def _fate(id, at, now, previous, circulars) -> tuple[str, str | None, str | None]:
-    designation = previous.get(id)
+    designation, fate = previous.get(id, (None, None))
     if designation in circulars:
         return "confirmed_neo", "mpc-mpec", circulars[designation]
     if _recent(at, now):
         return "unresolved", None, None
     if designation:
         return "not_neo", "mpc-previous", mpc.PREVIOUS
-    if id in previous:
-        return "lost", "mpc-previous", mpc.PREVIOUS
+    if fate in FATES:
+        return FATES[fate], "mpc-previous", mpc.PREVIOUS
     return "unresolved", None, None
 
 
-def decide(now: datetime) -> list[str]:
+def decide(
+    now: datetime, previous: dict[str, tuple[str | None, str | None]], circulars: dict[str, str]
+) -> list[str]:
     carried = _carried()
     rows = [(at, id, line) for id, (at, line) in carried.items()]
-    previous, circulars = mpc.previous(), mpc.circulars()
     for id, at in _vanished().items():
         if id in carried:
             continue
@@ -69,16 +76,18 @@ def decide(now: datetime) -> list[str]:
 
 def main() -> None:
     now = datetime.now(UTC)
-    lines = decide(now)
+    previous, circulars = mpc.previous(), mpc.circulars()
+    lines = decide(now, previous, circulars)
     OUTCOMES.parent.mkdir(exist_ok=True)
     OUTCOMES.write_text("".join(lines))
     decided = [json.loads(line) for line in lines]
     counts = Counter(line["outcome"] for line in decided)
-    for outcome in ("confirmed_neo", "not_neo", "lost", "unresolved"):
+    for outcome in ("confirmed_neo", "not_neo", *FATES.values(), "unresolved"):
         print(f"{outcome}: {counts[outcome]}")
     for line in decided:
         if line["outcome"] == "unresolved":
-            print(f"{line['id']}: {'<48 h' if _recent(line['vanished_at'], now) else 'not on previous list'}")
+            _, fate = previous.get(line["id"], (None, None))
+            print(f"{line['id']}: {'<48 h' if _recent(line['vanished_at'], now) else fate or 'not on previous list'}")
 
 
 if __name__ == "__main__":

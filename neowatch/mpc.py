@@ -15,10 +15,14 @@ def _get(url: str) -> str:
         return response.read().decode()
 
 
-def previous() -> dict[str, str | None]:
+def previous() -> dict[str, tuple[str | None, str | None]]:
     body = _get(PREVIOUS)
-    fates: dict[str, str | None] = {temp: None for temp, _ in re.findall(r"<li> (\S+) (was|does) ", body)}
-    fates |= {temp: re.sub(r"</?sub>", "", desig) for desig, temp in re.findall(r"<li>\s*(.+?) = (\S+) \(", body)}
+    fates: dict[str, tuple[str | None, str | None]] = {
+        temp: (None, fate) for temp, fate in re.findall(r"<li> (\S+) ((?:was|does) .+?) \(", body)
+    }
+    fates |= {
+        temp: (re.sub(r"</?sub>", "", desig), None) for desig, temp in re.findall(r"<li>\s*(.+?) = (\S+) \(", body)
+    }
     return fates
 
 

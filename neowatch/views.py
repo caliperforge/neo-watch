@@ -9,7 +9,7 @@ from neowatch.record import _iso, from_mpc
 VIEWS = Path("data/views.json")
 WEEK = timedelta(days=7)
 KEPT = ("id", "score", "ra", "dec", "mag", "h", "n_obs", "arc_days", "not_seen_days")
-FATES = ("confirmed_neo", "not_neo", "lost", "unresolved")
+FATES = ("confirmed_neo", "not_neo", "lost", "retracted", "not_minor_planet", "artificial", "unresolved")
 
 
 def _read(path: Path) -> list[dict]:
