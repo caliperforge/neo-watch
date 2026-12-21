@@ -84,6 +84,9 @@ def test_charts(browser, origin):
         "Confirmed NEO: 1",
         "Not NEO: 0",
         "Lost: 1",
+        "Retracted: 1",
+        "Not a minor planet: 2",
+        "Artificial: 3",
         "Unresolved: 1",
     ]
     assert sorted(page.locator("#per-day svg title").all_text_contents()) == [
@@ -92,6 +95,17 @@ def test_charts(browser, origin):
         "2026-11-10 appeared: 2",
         "2026-11-10 vanished: 1",
     ]
+
+
+def test_outcomes_are_defined_in_one_line(browser, origin):
+    page, _, _ = load(browser, origin)
+    assert page.locator("section:has(#outcomes) #outcomes-defined").inner_text() == (
+        "Confirmed NEO: an MPEC names it. Not NEO: the MPC designated it, but no MPEC names it. "
+        "Lost: the MPC says it was not confirmed. Retracted: the MPC says it does not exist. "
+        "Not a minor planet: the MPC says it was not a minor planet. "
+        "Artificial: the MPC suspects it was artificial. "
+        "Unresolved: it left under 48 h ago, or the MPC has not said."
+    )
 
 
 def test_map_has_a_dot_per_candidate_with_unseen_rings(browser, origin):

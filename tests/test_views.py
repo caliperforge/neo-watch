@@ -20,6 +20,12 @@ DECIDED = [
     line("CEZPZH2", "lost", "mpc-previous", mpc.PREVIOUS, "2026-11-01T00:00:00Z"),
     line("SarSza7", "confirmed_neo", "mpc-mpec", None, "2026-11-09T23:00:00Z"),
     line("P22s0Hl", "unresolved", None, None, "2026-11-10T03:00:00Z"),
+    line("RET0001", "retracted", "mpc-previous", mpc.PREVIOUS, "2026-11-01T00:00:00Z"),
+    line("NMP0001", "not_minor_planet", "mpc-previous", mpc.PREVIOUS, "2026-11-01T00:00:00Z"),
+    line("NMP0002", "not_minor_planet", "mpc-previous", mpc.PREVIOUS, "2026-11-01T00:00:00Z"),
+    line("ART0001", "artificial", "mpc-previous", mpc.PREVIOUS, "2026-11-01T00:00:00Z"),
+    line("ART0002", "artificial", "mpc-previous", mpc.PREVIOUS, "2026-11-01T00:00:00Z"),
+    line("ART0003", "artificial", "mpc-previous", mpc.PREVIOUS, "2026-11-01T00:00:00Z"),
 ]
 
 

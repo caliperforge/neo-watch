@@ -20,7 +20,7 @@
     {"day": "2026-11-10", "appeared": 2, "vanished": 1}
   ],
   "outcomes": {
-    "all_time": {"confirmed_neo": 1, "not_neo": 0, "lost": 1, "retracted": 0, "not_minor_planet": 0, "artificial": 0, "unresolved": 1},
+    "all_time": {"confirmed_neo": 1, "not_neo": 0, "lost": 1, "retracted": 1, "not_minor_planet": 2, "artificial": 3, "unresolved": 1},
     "last_7_days": {"confirmed_neo": 1, "not_neo": 0, "lost": 0, "retracted": 0, "not_minor_planet": 0, "artificial": 0, "unresolved": 1}
   }
 }

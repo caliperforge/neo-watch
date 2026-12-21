@@ -164,5 +164,8 @@ bars($('outcomes'), [
   { label: 'Confirmed NEO', value: all.confirmed_neo },
   { label: 'Not NEO', value: all.not_neo },
   { label: 'Lost', value: all.lost },
+  { label: 'Retracted', value: all.retracted },
+  { label: 'Not a minor planet', value: all.not_minor_planet },
+  { label: 'Artificial', value: all.artificial },
   { label: 'Unresolved', value: all.unresolved },
 ], { title: 'Outcomes since 6 Nov' });
