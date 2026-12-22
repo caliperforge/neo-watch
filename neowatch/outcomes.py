@@ -17,13 +17,13 @@ FATES = {
 }
 
 
-def _vanished() -> dict[str, str]:
+def _vanished() -> dict[str, tuple[str, list[str] | None]]:
     last = {}
     for path in sorted(HISTORY.glob("*.jsonl")):
         for line in path.read_text().splitlines():
             event = json.loads(line)
-            last[event["record"]["id"]] = (event["event"], event["at"])
-    return {id: at for id, (event, at) in last.items() if event == "vanished"}
+            last[event["record"]["id"]] = (event["event"], event["at"], event.get("stations"))
+    return {id: (at, stations) for id, (event, at, stations) in last.items() if event == "vanished"}
 
 
 def _carried() -> dict[str, tuple[str, str]]:
@@ -57,14 +57,14 @@ def decide(
 ) -> list[str]:
     carried = _carried()
     rows = [(at, id, line) for id, (at, line) in carried.items()]
-    for id, at in _vanished().items():
+    for id, (at, stations) in _vanished().items():
         if id in carried:
             continue
         outcome, source, url = _fate(id, at, now, previous, circulars)
         line = {
             "id": id,
             "outcome": outcome,
-            "stations": mpc.stations(id),
+            "stations": stations,
             "source": source,
             "url": url,
             "vanished_at": at,

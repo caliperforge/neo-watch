@@ -6,14 +6,13 @@ from urllib.error import HTTPError, URLError
 import pytest
 
 from neowatch import mpc, outcomes, poll
-from tests.test_poll import Response, status
+from tests.test_poll import CODES, OBSERVED, ROWS, Response, status
 
 FIXTURES = Path(__file__).parent / "fixtures" / "mpc"
 PAGES = {
     mpc.PREVIOUS: (FIXTURES / "previous.html").read_bytes(),
     mpc.MPECS: (FIXTURES / "mpecs.html").read_bytes(),
 }
-OBSERVED = (FIXTURES / "observations.txt").read_bytes()
 NOW = datetime(2026, 11, 11, 12, tzinfo=UTC)
 EVENTS = [
     ("2026-11-08T00:00:00Z", "vanished", "SarSza7"),
@@ -34,7 +33,7 @@ def line(id, outcome, source, url, vanished_at):
             {
                 "id": id,
                 "outcome": outcome,
-                "stations": [],
+                "stations": None,
                 "source": source,
                 "url": url,
                 "vanished_at": vanished_at,
@@ -58,7 +57,7 @@ def serve(tmp_path, monkeypatch):
 
         def urlopen(request, timeout):
             requests.append((request, timeout))
-            result = (failures or {}).get(request.full_url, Response(PAGES.get(request.full_url, OBSERVED)))
+            result = (failures or {}).get(request.full_url, Response(PAGES.get(request.full_url, b"")))
             if isinstance(result, Exception):
                 raise result
             return result
@@ -113,22 +112,13 @@ def test_second_run_writes_same_file_and_skips_decided(serve):
     outcomes.OUTCOMES.write_text("".join(outcomes.decide(NOW, mpc.previous(), mpc.circulars())))
     requests.clear()
     assert "".join(outcomes.decide(NOW, mpc.previous(), mpc.circulars())) == outcomes.OUTCOMES.read_text()
-    assert [request.full_url for request, _ in requests] == [
-        mpc.PREVIOUS,
-        mpc.MPECS,
-        mpc.OBSERVATIONS.format("ZZZ0001"),
-        mpc.OBSERVATIONS.format("CF021R2"),
-    ]
+    assert [request.full_url for request, _ in requests] == [mpc.PREVIOUS, mpc.MPECS]
 
 
-def test_requests_carry_user_agent_one_per_source_plus_one_per_object(serve):
+def test_requests_carry_user_agent_one_per_source(serve):
     requests = serve(EVENTS)
     outcomes.decide(NOW, mpc.previous(), mpc.circulars())
-    assert [request.full_url for request, _ in requests] == [
-        mpc.PREVIOUS,
-        mpc.MPECS,
-        *(mpc.OBSERVATIONS.format(id) for _, _, id in EVENTS),
-    ]
+    assert [request.full_url for request, _ in requests] == [mpc.PREVIOUS, mpc.MPECS]
     assert {(request.get_header("User-agent"), timeout) for request, timeout in requests} == {(poll.USER_AGENT, 30)}
 
 
@@ -139,7 +129,20 @@ def test_unknown_fate_is_unresolved_and_printed(serve, capsys):
     assert "ZZZ0001: was a comet\n" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("url", [mpc.PREVIOUS, mpc.MPECS, mpc.OBSERVATIONS.format("SarSza7")])
+@pytest.mark.parametrize("observed, stations", [(OBSERVED, CODES), (status(500), None)], ids=["read", "failed"])
+def test_outcome_carries_stations_seen_on_the_page(serve, monkeypatch, observed, stations):
+    id = ROWS[0]["Temp_Desig"]
+    serve([], {mpc.OBSERVATIONS.format(id): observed})
+    pages = iter([Response(json.dumps(ROWS[:1]).encode()), Response(b"[]")])
+    monkeypatch.setattr(poll, "urlopen", lambda request, timeout: next(pages))
+    poll.main()
+    poll.main()
+    (row,) = outcomes.decide(NOW, mpc.previous(), mpc.circulars())
+    assert json.loads(row)["id"] == id
+    assert json.loads(row)["stations"] == stations
+
+
+@pytest.mark.parametrize("url", [mpc.PREVIOUS, mpc.MPECS])
 @pytest.mark.parametrize(
     "failure, error",
     [(status(500), HTTPError), (Response(b"", status=203), RuntimeError), (URLError("down"), URLError)],

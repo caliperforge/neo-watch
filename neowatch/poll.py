@@ -5,12 +5,13 @@ from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from neowatch.mpc import USER_AGENT, stations
 from neowatch.record import _iso, diff, from_mpc
 
 URL = "https://www.minorplanetcenter.net/Extended_Files/neocp.json"
-USER_AGENT = "caliperforge-neo-watch/0.1 (+https://github.com/caliperforge/neo-watch)"
 LATEST = Path("state/latest.json")
 HEADERS = Path("state/headers.json")
+STATIONS = Path("state/stations.json")
 MISSES = Path("state/misses.jsonl")
 HISTORY = Path("history")
 VALIDATORS = {"ETag": "If-None-Match", "Last-Modified": "If-Modified-Since"}
@@ -50,9 +51,18 @@ def main() -> None:
         return
     rows, headers = fetched
     now = datetime.now(UTC)
+    events = diff(previous, rows)
+    kept = json.loads(STATIONS.read_text()) if STATIONS.exists() else {}
+    for kind, row in events:
+        if kind != "vanished":
+            codes = stations(row["Temp_Desig"])
+            kept[row["Temp_Desig"]] = kept.get(row["Temp_Desig"]) if codes is None else codes
     lines = [
-        json.dumps({"at": _iso(now), "event": kind, "record": from_mpc(row, now)}) + "\n"
-        for kind, row in diff(previous, rows)
+        json.dumps(
+            {"at": _iso(now), "event": kind, "record": from_mpc(row, now), "stations": kept.get(row["Temp_Desig"])}
+        )
+        + "\n"
+        for kind, row in events
     ]
     if lines:
         HISTORY.mkdir(exist_ok=True)
@@ -61,6 +71,8 @@ def main() -> None:
     LATEST.parent.mkdir(exist_ok=True)
     LATEST.write_text(json.dumps(rows))
     HEADERS.write_text(json.dumps(headers))
+    current = {row["Temp_Desig"] for row in rows}
+    STATIONS.write_text(json.dumps({id: codes for id, codes in kept.items() if id in current}))
 
 
 if __name__ == "__main__":

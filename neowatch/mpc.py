@@ -1,8 +1,8 @@
 import re
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 
-from neowatch.poll import USER_AGENT
-
+USER_AGENT = "caliperforge-neo-watch/0.1 (+https://github.com/caliperforge/neo-watch)"
 PREVIOUS = "https://www.minorplanetcenter.net/iau/NEO/ToConfirm_PrevDes.html"
 MPECS = "https://www.minorplanetcenter.net/mpec/RecentMPECs.html"
 OBSERVATIONS = "https://cgi.minorplanetcenter.net/cgi-bin/showobsorbs.cgi?Obj={}&obs=y"
@@ -31,6 +31,9 @@ def circulars() -> dict[str, str]:
     return {title: "https://www.minorplanetcenter.net" + href for href, title in entries}
 
 
-def stations(id: str) -> list[str]:
-    (block,) = re.findall(r"<pre>(.*?)</pre>", _get(OBSERVATIONS.format(id)), re.DOTALL)
+def stations(id: str) -> list[str] | None:
+    try:
+        (block,) = re.findall(r"<pre>(.*?)</pre>", _get(OBSERVATIONS.format(id)), re.DOTALL)
+    except (URLError, TimeoutError, RuntimeError, ValueError):
+        return None
     return sorted({line[77:80] for line in block.splitlines() if line.strip()})

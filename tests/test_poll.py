@@ -7,13 +7,14 @@ from urllib.error import HTTPError, URLError
 
 import pytest
 
-from neowatch import poll
+from neowatch import mpc, poll
 from neowatch.record import from_mpc
 
 FIXTURES = Path(__file__).parent / "fixtures"
 BODY = (FIXTURES / "neocp.json").read_bytes()
 ROWS = json.loads(BODY)
 PREVIOUS = json.loads((FIXTURES / "previous.json").read_text())
+CODES = ["F51", "G96"]
 
 
 @dataclass
@@ -36,6 +37,9 @@ def status(code):
     return HTTPError(poll.URL, code, "", Message(), None)
 
 
+OBSERVED = Response(("<pre>\n" + "".join(f"{code:>80}\n" for code in ("G96", "F51", "G96")) + "</pre>").encode())
+
+
 @pytest.fixture
 def slept(monkeypatch):
     delays = []
@@ -43,27 +47,31 @@ def slept(monkeypatch):
     return delays
 
 
+def stub(outcome, requests):
+    def urlopen(request, timeout):
+        requests.append((request, timeout))
+        result = outcome.pop(0) if isinstance(outcome, list) else outcome
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    return urlopen
+
+
 @pytest.fixture
 def serve(tmp_path, monkeypatch, slept):
     monkeypatch.chdir(tmp_path)
     requests = []
 
-    def serve(outcome, previous=(), saved=None):
+    def serve(outcome, previous=(), saved=None, observed=OBSERVED):
         if previous:
             poll.LATEST.parent.mkdir()
             poll.LATEST.write_text(json.dumps(previous))
         if saved is not None:
             poll.HEADERS.parent.mkdir(exist_ok=True)
             poll.HEADERS.write_text(json.dumps(saved))
-
-        def urlopen(request, timeout):
-            requests.append((request, timeout))
-            result = outcome.pop(0) if isinstance(outcome, list) else outcome
-            if isinstance(result, Exception):
-                raise result
-            return result
-
-        monkeypatch.setattr(poll, "urlopen", urlopen)
+        monkeypatch.setattr(poll, "urlopen", stub(outcome, requests))
+        monkeypatch.setattr(mpc, "urlopen", stub(observed, []))
         return requests
 
     return serve
@@ -71,6 +79,7 @@ def serve(tmp_path, monkeypatch, slept):
 
 def test_replay_writes_each_kind_once(serve):
     serve(Response(BODY, headers={"ETag": '"e2"'}), PREVIOUS)
+    poll.STATIONS.write_text(json.dumps({PREVIOUS[-1]["Temp_Desig"]: ["I41"]}))
     poll.main()
     (history,) = poll.HISTORY.iterdir()
     events = [json.loads(line) for line in history.read_text().splitlines()]
@@ -81,8 +90,30 @@ def test_replay_writes_each_kind_once(serve):
         ("appeared", from_mpc(ROWS[-1], at)),
         ("vanished", from_mpc(PREVIOUS[-1], at)),
     ]
+    assert [e["stations"] for e in events] == [CODES, CODES, ["I41"]]
+    assert json.loads(poll.STATIONS.read_text()) == {ROWS[1]["Temp_Desig"]: CODES, ROWS[-1]["Temp_Desig"]: CODES}
     assert json.loads(poll.LATEST.read_text()) == ROWS
     assert json.loads(poll.HEADERS.read_text()) == {"ETag": '"e2"'}
+
+
+def test_failed_observations_read_keeps_earlier_codes(serve):
+    good, bad = ROWS[1]["Temp_Desig"], ROWS[-1]["Temp_Desig"]
+    changed = [row | {"Score": row["Score"] + 1} if row["Temp_Desig"] in (good, bad) else row for row in ROWS]
+    serve(
+        [Response(BODY), Response(json.dumps(changed).encode())],
+        PREVIOUS,
+        observed=[OBSERVED, status(500), URLError("down"), Response(b"<html>")],
+    )
+    poll.main()
+    poll.main()
+    (history,) = poll.HISTORY.iterdir()
+    events = [json.loads(line) for line in history.read_text().splitlines()]
+    assert [(e["event"], e["record"]["id"], e["stations"]) for e in events[3:]] == [
+        ("updated", good, CODES),
+        ("updated", bad, None),
+    ]
+    assert json.loads(poll.STATIONS.read_text()) == {good: CODES, bad: None}
+    assert json.loads(poll.LATEST.read_text()) == changed
 
 
 @pytest.mark.parametrize("outcome", [Response(BODY), status(304)], ids=["unchanged", "304"])
