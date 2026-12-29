@@ -1078,7 +1078,7 @@
 {"id": "P22u2Ku", "outcome": "lost", "stations": ["F52"], "source": "mpc-previous", "url": "https://www.minorplanetcenter.net/iau/NEO/ToConfirm_PrevDes.html", "vanished_at": "2026-12-27T02:37:31Z", "resolved_at": "2026-12-29T13:00:56Z"}
 {"id": "orB0905", "outcome": "lost", "stations": ["J43"], "source": "mpc-previous", "url": "https://www.minorplanetcenter.net/iau/NEO/ToConfirm_PrevDes.html", "vanished_at": "2026-12-27T02:37:31Z", "resolved_at": "2026-12-29T13:00:56Z"}
 {"id": "P22u8FA", "outcome": "confirmed_neo", "stations": ["595", "F52", "L01"], "source": "mpc-mpec", "url": "https://www.minorplanetcenter.net/mpec/K26/K26YC4.html", "vanished_at": "2026-12-27T09:29:35Z", "resolved_at": "2026-12-27T17:28:09Z"}
-{"id": "P22tZwu", "outcome": "unresolved", "stations": ["F52", "V06"], "source": null, "url": null, "vanished_at": "2026-12-27T16:21:15Z", "resolved_at": null}
+{"id": "P22tZwu", "outcome": "not_neo", "stations": ["F52", "V06"], "source": "mpc-previous", "url": "https://www.minorplanetcenter.net/iau/NEO/ToConfirm_PrevDes.html", "vanished_at": "2026-12-27T16:21:15Z", "resolved_at": "2026-12-29T18:59:28Z"}
 {"id": "CFC8W92", "outcome": "confirmed_neo", "stations": ["900", "G96", "H01", "I41", "I52", "K88"], "source": "mpc-mpec", "url": "https://www.minorplanetcenter.net/mpec/K26/K26YC6.html", "vanished_at": "2026-12-27T17:21:12Z", "resolved_at": "2026-12-27T17:28:09Z"}
 {"id": "8NPK001", "outcome": "confirmed_neo", "stations": ["595", "900", "G96", "H21", "I41", "I52", "K19", "K74", "P13", "Q06", "Q10", "T05"], "source": "mpc-mpec", "url": "https://www.minorplanetcenter.net/mpec/K26/K26YC7.html", "vanished_at": "2026-12-28T01:12:37Z", "resolved_at": "2026-12-29T13:00:56Z"}
 {"id": "CFC84X2", "outcome": "confirmed_neo", "stations": ["G96", "H01", "H21", "I52"], "source": "mpc-mpec", "url": "https://www.minorplanetcenter.net/mpec/K26/K26YC8.html", "vanished_at": "2026-12-28T04:22:55Z", "resolved_at": "2026-12-29T13:00:56Z"}
@@ -1095,3 +1095,4 @@
 {"id": "A11LnXU", "outcome": "unresolved", "stations": ["W68"], "source": null, "url": null, "vanished_at": "2026-12-29T01:41:45Z", "resolved_at": null}
 {"id": "P22u9yg", "outcome": "confirmed_neo", "stations": ["807", "F52", "H01", "L01"], "source": "mpc-mpec", "url": "https://www.minorplanetcenter.net/mpec/K26/K26YD5.html", "vanished_at": "2026-12-29T02:56:52Z", "resolved_at": "2026-12-29T13:00:56Z"}
 {"id": "P12tU86", "outcome": "unresolved", "stations": ["F51", "H01", "H21", "V06"], "source": null, "url": null, "vanished_at": "2026-12-29T11:13:02Z", "resolved_at": null}
+{"id": "C1P54JP", "outcome": "unresolved", "stations": ["G96", "V06"], "source": null, "url": null, "vanished_at": "2026-12-29T16:58:33Z", "resolved_at": null}
