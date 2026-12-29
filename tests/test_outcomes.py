@@ -45,7 +45,14 @@ def line(id, outcome, source, url, vanished_at):
 
 
 @pytest.fixture
-def serve(tmp_path, monkeypatch):
+def slept(monkeypatch):
+    delays = []
+    monkeypatch.setattr(mpc, "sleep", delays.append)
+    return delays
+
+
+@pytest.fixture
+def serve(tmp_path, monkeypatch, slept):
     monkeypatch.chdir(tmp_path)
     requests = []
 
@@ -58,6 +65,8 @@ def serve(tmp_path, monkeypatch):
         def urlopen(request, timeout):
             requests.append((request, timeout))
             result = (failures or {}).get(request.full_url, Response(PAGES.get(request.full_url, b"")))
+            if isinstance(result, list):
+                result = result.pop(0)
             if isinstance(result, Exception):
                 raise result
             return result
@@ -156,3 +165,38 @@ def test_failed_source_leaves_outcomes_unchanged(serve, url, failure, error):
     with pytest.raises(error):
         outcomes.main()
     assert outcomes.OUTCOMES.read_bytes() == before
+
+
+def test_previous_answers_on_third_try_after_two_timeouts(serve, slept):
+    page = Response(PAGES[mpc.PREVIOUS])
+    requests = serve(EVENTS, {mpc.PREVIOUS: [TimeoutError(), TimeoutError(), page, page]})
+    fates = mpc.previous()
+    assert slept == [10, 30]
+    assert len(requests) == 3
+    assert fates == mpc.previous()
+
+
+def test_previous_raises_after_three_timeouts(serve, slept):
+    requests = serve(EVENTS, {mpc.PREVIOUS: [TimeoutError()] * 3})
+    with pytest.raises(TimeoutError):
+        mpc.previous()
+    assert slept == [10, 30]
+    assert len(requests) == 3
+
+
+@pytest.mark.parametrize(
+    "url, source", [(mpc.PREVIOUS, mpc.previous), (mpc.MPECS, mpc.circulars)], ids=["previous", "circulars"]
+)
+def test_http_error_is_not_retried(serve, slept, url, source):
+    requests = serve(EVENTS, {url: status(500)})
+    with pytest.raises(HTTPError):
+        source()
+    assert slept == []
+    assert len(requests) == 1
+
+
+def test_stations_asks_once_and_returns_none_on_timeout(serve, slept):
+    requests = serve([], {mpc.OBSERVATIONS.format("CF021R2"): TimeoutError()})
+    assert mpc.stations("CF021R2") is None
+    assert slept == []
+    assert len(requests) == 1

@@ -5,7 +5,7 @@ from time import sleep
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from neowatch.mpc import USER_AGENT, stations
+from neowatch.mpc import RETRY_DELAYS, USER_AGENT, stations
 from neowatch.record import _iso, diff, from_mpc
 
 URL = "https://www.minorplanetcenter.net/Extended_Files/neocp.json"
@@ -15,7 +15,6 @@ STATIONS = Path("state/stations.json")
 MISSES = Path("state/misses.jsonl")
 HISTORY = Path("history")
 VALIDATORS = {"ETag": "If-None-Match", "Last-Modified": "If-Modified-Since"}
-RETRY_DELAYS = (10, 30)
 
 
 def fetch(saved: dict) -> tuple[list, dict] | None:
