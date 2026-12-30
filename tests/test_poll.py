@@ -189,6 +189,15 @@ def test_sends_saved_validators(serve, saved, sent):
     assert dict(request.header_items()) == {"User-agent": poll.USER_AGENT, **sent}
 
 
+@pytest.mark.parametrize("name", ["poll.yml", "outcomes.yml"])
+def test_workflows_check_out_main_and_abort_a_conflicted_rebase(name):
+    text = (Path(__file__).parent.parent / ".github/workflows" / name).read_text()
+    assert "- uses: actions/checkout@v4\n        with:\n          ref: main\n" in text
+    (push,) = [line for line in text.splitlines() if "git push" in line]
+    assert "git rebase --abort" in push
+    assert "exit 1" in push.split("git rebase --abort", 1)[1]
+
+
 @pytest.mark.live
 def test_live_fetch():
     fetched = poll.fetch({})

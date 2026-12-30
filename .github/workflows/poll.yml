@@ -17,10 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: astral-sh/setup-uv@v6
       - run: uv run python -m neowatch.poll
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add state history
-          git diff --cached --quiet || { git commit -m "poll: state and history" && for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep 5; done; exit 1; }
+          git diff --cached --quiet || { git commit -m "poll: state and history" && for i in 1 2 3 4 5; do git fetch origin main && { git rebase origin/main || { git rebase --abort; echo "rebase conflict with origin/main: aborted"; exit 1; }; } && git push && exit 0; sleep 5; done; exit 1; }
